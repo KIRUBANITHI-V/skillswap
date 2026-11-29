@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SkillSwap</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { display:flex; height:100vh; font-family:'Inter', sans-serif; background:#0e2a22; overflow:hidden; }
+.left { flex:1.15; position:relative; overflow:hidden; background:#0e2a22; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px; text-align:center; }
+.logo-img { width:340px; height:auto; max-height:240px; object-fit:contain; border-radius:12px; border:2px solid #d4af6a; margin-bottom:25px; background:#000; }
+.left h1 { font-family:'Playfair Display', serif; font-size:46px; line-height:1.1; color:white; }
+.left h1 i { color:#e8c97a; }
+.left p { color:#d8d8d8; font-size:14px; line-height:1.6; max-width:430px; margin-top:12px; }
+.skill-pills { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; justify-content:center; }
+.skill-pills span { background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.3); color:white; font-size:12px; padding:7px 12px; border-radius:20px; }
+.stats { display:flex; gap:30px; margin-top:25px; border-top:1px solid rgba(255,255,255,0.25); padding-top:18px; }
+.stats b { font-family:'Playfair Display', serif; font-size:22px; display:block; color:white; }
+.stats span { font-size:11px; color:#bbb; }
+.live-dot { width:8px; height:8px; background:#2ecc71; border-radius:50%; display:inline-block; animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity:0.2; } }
+.right { flex:1; background:#fdfaf3; display:flex; align-items:center; justify-content:center; padding:40px; overflow-y:auto; }
+.box { width:100%; max-width:390px; }
+.eyebrow { color:#b9975a; font-size:11px; letter-spacing:3px; font-weight:700; }
+.box h2 { font-family:'Playfair Display', serif; font-size:36px; color:#0e2a22; margin:10px 0 8px; }
+.box .sub { color:#777; font-size:14px; margin-bottom:22px; }
+.tabs { display:flex; background:#eee8da; border-radius:30px; padding:5px; margin-bottom:24px; }
+.tabs button { flex:1; padding:11px; border:none; border-radius:25px; cursor:pointer; font-weight:600; background:transparent; }
+.tabs button.active { background:#0e2a22; color:white; }
+label { font-size:11px; font-weight:700; letter-spacing:1px; }
+input, select { width:100%; padding:14px 15px; margin:7px 0 15px; border:1px solid #ddd; border-radius:12px; outline:none; background:white; font-size:14px; }
+.main-btn { width:100%; padding:15px; background:#0e2a22; color:white; border:none; border-radius:30px; font-size:14px; font-weight:600; cursor:pointer; }
+.main-btn span { color:#d4af6a; }
+.main-btn:disabled { background:#aaa; cursor:not-allowed; }
+.otp-row { display:flex; gap:8px; }
+.otp-row input { flex:1; }
+.otp-btn { padding:14px 16px; margin:7px 0 15px; background:#d4af6a; color:#0e2a22; border:none; border-radius:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.otp-btn:disabled { background:#ddd; cursor:not-allowed; }
+.otp-box { display:none; background:#fff8e6; border:1px solid #d4af6a; border-radius:12px; padding:12px; margin-bottom:15px; }
+.verified-badge { display:none; color:#2ecc71; font-size:12px; font-weight:700; margin-bottom:10px; }
+.divider { text-align:center; color:#aaa; font-size:12px; margin:18px 0; }
+.google { width:100%; padding:13px; background:white; border:1px solid #ddd; border-radius:30px; cursor:pointer; font-weight:600; }
+.msg { margin-top:14px; text-align:center; font-weight:600; }
+.welcome { text-align:center; display:none; }
+.user-id-box { background:#0e2a22; color:#d4af6a; padding:12px 20px; border-radius:12px; margin-top:15px; font-weight:700; letter-spacing:2px; display:inline-block; }
+.logout { margin-top:20px; padding:12px 28px; border:none; background:#0e2a22; color:white; border-radius:30px; cursor:pointer; }
+.small { font-size:12px; color:#999; text-align:center; margin-top:16px; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script> emailjs.init("vUVEecap74yIrZJ_3"); </script>
+</head>
+<body>
+<div class="left">
+  <img class="logo-img" src="./photo/logo.jpeg" alt="SkillSwap Logo">
+  <h1>Learn Anything,<br><i>Teach Everything.</i></h1>
+  <p>Don't pay for what you can exchange. Your skill is your currency.</p>
+  <div class="skill-pills"><span>💻 Coding</span><span>🎸 Guitar</span><span>🎨 Design</span><span>🗣️ English</span><span>📸 Photography</span></div>
+  <div style="color:#2ecc71; font-size:12px; margin-top:18px; font-weight:600;"><span class="live-dot"></span> LIVE • <span id="liveText">Someone just joined!</span></div>
+  <div class="stats">
+    <div><b id="learnerCount">100</b><span>LEARNERS</span></div>
+    <div><b id="skillCount">50</b><span>SKILLS</span></div>
+    <div><b id="ratingCount">4.7 ★</b><span>RATING</span></div>
+  </div>
+</div>
+<div class="right">
+  <div class="box" id="authBox">
+    <div class="eyebrow">SKILLSWAP • WELCOME</div>
+    <h2 id="formTitle">Welcome Back</h2>
+    <p class="sub" id="formSub">Are you ready to log in and learn a new skill?</p>
+    <div class="tabs">
+      <button id="loginTab" class="active" onclick="showLogin()">Login</button>
+      <button id="regTab" onclick="showRegister()">Register</button>
+    </div>
+    <div id="loginForm">
+      <label>EMAIL ADDRESS</label><input id="loginEmail" placeholder="you@example.com">
+      <label>PASSWORD</label><input id="loginPass" type="password" placeholder="••••••••">
+      <button class="main-btn" onclick="login()">LOGIN <span>→</span></button>
+    </div>
+    <div id="regForm" style="display:none;">
+      <label>FULL NAME</label><input id="regName" placeholder="">
+      <label>EMAIL ADDRESS</label>
+      <div class="otp-row">
+        <input id="regEmail" placeholder="you@example.com">
+        <button class="otp-btn" id="sendOtpBtn" onclick="sendOTP()">SEND OTP</button>
+      </div>
+      <div class="otp-box" id="otpBox">
+        <label>ENTER OTP - Check your mail 📩</label>
+        <div class="otp-row">
+          <input id="otpInput" placeholder="Enter 6-digit OTP" maxlength="6">
+          <button class="otp-btn" onclick="verifyOTP()">VERIFY</button>
+        </div>
+        <div id="otpMsg" style="font-size:12px; font-weight:600;"></div>
+      </div>
+      <div class="verified-badge" id="verifiedBadge">✅ Email Verified! Ipo Register pannalam da!</div>
+      <label>WHAT SKILL CAN YOU TEACH?</label><input id="regTeach" placeholder="Ex: I can teach Guitar 🎸">
+      <label>When will you be free?🕒</label>
+      <select id="regAvail">
+        <option>Morning 9-12</option>
+        <option>Evening 6-9</option>
+        <option>Weekend Only</option>
+        <option>Any Time</option>
+      </select>
+      <label>PASSWORD</label><input id="regPass" type="password" placeholder="Create password">
+      <button class="main-btn" id="registerBtn" onclick="register()" disabled>VERIFY EMAIL FIRST 🔒</button>
+    </div>
+    <div class="divider">or continue with</div>
+    <button class="google">G &nbsp; Continue with Google</button>
+    <div class="msg" id="msg"></div>
+    <p class="small">By continuing, you agree to our <b>Terms & Privacy Policy</b></p>
+  </div>
+  <div class="welcome" id="welcomeBox">
+    <div style="font-size:50px;">🚀</div>
+    <h2 id="welcomeName"></h2>
+    <p style="color:#777; margin-top:10px;">Welcome to SkillSwap</p>
+    <p id="welcomeEmail"></p>
+    <div class="user-id-box" id="userIdBox">YOUR ID: 00001</div>
+    <br><button class="logout" onclick="location.reload()">Logout</button>
+  </div>
+</div>
+<script>
+const API='http://localhost:8080/api/users';
+let baseLearners = 100; let baseSkills = 50;
+let generatedOTP = ""; let isEmailVerified = false;
+const EMAIL_SERVICE_ID = "service_p609ine";
+const OTP_TEMPLATE_ID = "template_vz2jdyy";
+const WELCOME_TEMPLATE_ID = "template_87r4onc";
+async function updateStats(){
+  try{ const res = await fetch(API + '/count'); const count = await res.json();
+    document.getElementById('learnerCount').innerText = (baseLearners + count).toLocaleString('en-IN');
+    document.getElementById('skillCount').innerText = baseSkills + count;
+    document.getElementById('liveText').innerText = count + ' members already joined!';
+  }catch(e){ document.getElementById('learnerCount').innerText = '100'; }
+}
+updateStats(); setInterval(updateStats, 5000);
+function showLogin(){ document.getElementById('loginForm').style.display='block'; document.getElementById('regForm').style.display='none'; document.getElementById('loginTab').classList.add('active'); document.getElementById('regTab').classList.remove('active'); document.getElementById('formTitle').innerText='Welcome Back'; document.getElementById('formSub').innerText='Are you ready to log in and learn a new skill?'; }
+function showRegister(){ document.getElementById('loginForm').style.display='none'; document.getElementById('regForm').style.display='block'; document.getElementById('loginTab').classList.remove('active'); document.getElementById('regTab').classList.add('active'); document.getElementById('formTitle').innerText='Join SkillSwap'; document.getElementById('formSub').innerText='Verify your email, then join!'; }
+function sendOTP(){
+  const name = document.getElementById('regName').value || "SkillSwap User";
+  const email = document.getElementById('regEmail').value.trim();
+  if(!email || !email.includes("@") || !email.includes(".")){ alert("❌ Correct ah mail id podu da!"); return; }
+  generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+  const expiryTime = new Date(Date.now() + 15*60*1000).toLocaleTimeString();
+  document.getElementById('sendOtpBtn').innerText = "SENDING..."; document.getElementById('sendOtpBtn').disabled = true;
+  emailjs.send(EMAIL_SERVICE_ID, OTP_TEMPLATE_ID, { to_name: name, email: email, passcode: generatedOTP, time: expiryTime, from_name: "SkillSwap" }).then(() => {
+    document.getElementById('otpBox').style.display = 'block';
+    document.getElementById('otpMsg').style.color = 'green';
+    document.getElementById('otpMsg').innerText = '✅ OTP sent from skillswap04@gmail.com - Check mail / Spam!';
+    document.getElementById('sendOtpBtn').innerText = "RESEND OTP"; document.getElementById('sendOtpBtn').disabled = false;
+  }, (err) => { alert("❌ OTP anuppa mudiyala! " + JSON.stringify(err)); document.getElementById('sendOtpBtn').innerText = "SEND OTP"; document.getElementById('sendOtpBtn').disabled = false; });
+}
+function verifyOTP(){
+  const entered = document.getElementById('otpInput').value.trim();
+  const otpMsg = document.getElementById('otpMsg');
+  if(entered === generatedOTP && entered !== ""){
+    isEmailVerified = true; otpMsg.style.color = 'green'; otpMsg.innerText = '✅ OTP Correct da!';
+    document.getElementById('verifiedBadge').style.display = 'block'; document.getElementById('otpBox').style.display = 'none';
+    const btn = document.getElementById('registerBtn'); btn.disabled = false; btn.innerText = 'JOIN SKILLSWAP →';
+    document.getElementById('regEmail').readOnly = true;
+  } else { otpMsg.style.color = 'red'; otpMsg.innerText = '❌ Wrong OTP, buddy! Enter the exact code sent to your email!'; }
+}
+function sendWelcomeEmail(name, email, userId, teachSkill){
+  emailjs.send(EMAIL_SERVICE_ID, WELCOME_TEMPLATE_ID, { to_name: name, email: email, user_id: userId, teach_skill: teachSkill || "Your Skill", from_name: "SkillSwap" }).then(() => { console.log("✅ Welcome mail poiruchu with skill: " + teachSkill); }, (err) => { console.log("❌ Welcome mail fail:", err); });
+}
+async function register(){
+  if(!isEmailVerified){ alert("❌ First OTP verify pannu da!"); return; }
+  const name=document.getElementById('regName').value; const email=document.getElementById('regEmail').value; const teachSkill=document.getElementById('regTeach').value; const password=document.getElementById('regPass').value;
+  const avail=document.getElementById('regAvail').value;
+  if(!name || !password){ alert("❌ Name & Password fill pannu da!"); return; }
+  const res=await fetch(API+'/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password,teachSkill,avail})});
+  const data=await res.json(); const msg=document.getElementById('msg');
+  msg.style.color='green'; msg.innerText='✅ Registered! ID: '+ String(data.id).padStart(5,'0');
+  updateStats(); showLogin();
+  sendWelcomeEmail(data.name, data.email, String(data.id).padStart(5,'0'), teachSkill);
+}
+async function login(){
+  const email=document.getElementById('loginEmail').value; const password=document.getElementById('loginPass').value;
+  const res=await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+  const data=await res.json(); const msg=document.getElementById('msg');
+  if(res.status === 403){ msg.style.color='red'; msg.innerText='🚫 ' + (data.message || 'You are blocked!'); return; }
+  if(!res.ok){ msg.style.color='red'; msg.innerText='❌ Email / Wrong Password!'; return; }
+  if(data && data.id){ localStorage.setItem('skillswapUser', JSON.stringify(data)); window.location.href = 'dashboard.html'; }
+}
+</script>
+</body>
+</html>

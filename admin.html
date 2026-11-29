@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SkillSwap Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body{font-family:'Inter',sans-serif;background:#fdfaf3;padding:30px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+h1{font-family:'Playfair Display',serif;font-size:32px;color:#0e2a22}
+.top p{font-size:14px;color:#777}
+.top b{color:#0e2a22;font-size:18px}
+.search{margin-bottom:18px}
+.search input{width:100%;padding:13px 15px;border:1px solid #ddd;border-radius:12px;font-size:14px;outline:none}
+table{width:100%;border-collapse:collapse;background:white;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.05)}
+th{background:#0e2a22;color:white;padding:14px;text-align:left;font-size:12px;letter-spacing:1px}
+td{padding:13px;border-bottom:1px solid #eee;font-size:14px}
+.blocked{color:#ff4444;font-weight:700}
+.btn{padding:8px 14px;border:none;border-radius:20px;cursor:pointer;font-weight:600;font-size:12px}
+.block{background:#ff4444;color:white}
+.unblock{background:#2ecc71;color:white}
+.view{background:#0e2a22;color:white}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;z-index:99}
+.modal-box{background:white;padding:25px;border-radius:16px;width:360px;text-align:center}
+.modal-box input{width:100%;padding:12px;margin:12px 0;border-radius:10px;border:1px solid #ddd;outline:none}
+.back{margin-top:20px;display:inline-block;color:#0e2a22;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>
+    <h1>🛡️ SkillSwap Admin</h1>
+    <p>Total Users: <b id="total">0</b> | Blocked: <b id="blockedCount" style="color:#ff4444">0</b></p>
+  </div>
+  <button class="btn view" onclick="loadUsers()">🔄 Refresh</button>
+</div>
+
+<div class="search">
+  <input id="searchBox" placeholder="🔍 Name / Email / Skill / ID la thedu..." oninput="filterUsers()">
+</div>
+
+<table>
+<tr><th>S.No</th><th>Name</th><th>Email</th><th>Skill</th><th>ID</th><th>Status</th><th>Action</th></tr>
+<tbody id="userList"><tr><td colspan="7" style="text-align:center;padding:20px">Loading... ⏳</td></tr></tbody>
+</table>
+
+<a class="back" href="index.html">← Back to SkillSwap Site</a>
+
+<!-- 👇 2-STEP BLOCK MODAL -->
+<div class="modal" id="blockModal">
+  <div class="modal-box">
+    <div id="step1">
+      <h3>⚠️ Step 1: Are you sure?</h3>
+      <p style="margin-top:8px;color:#777">User: <b id="blockUserName"></b></p>
+      <input id="blockReason" placeholder="Reason - Ex: Fake Skill / Spam / Abuse">
+      <div style="display:flex;gap:8px;justify-content:center">
+        <button class="btn" style="background:#eee" onclick="closeModal()">Cancel</button>
+        <button class="btn block" onclick="goStep2()">Next → Confirm Block</button>
+      </div>
+    </div>
+    <div id="step2" style="display:none">
+      <h3 style="color:red">🚨 FINAL CONFIRM - Step 2</h3>
+      <p style="margin:12px 0;color:#555">Indha user ah <b>permanently block</b> panna pora da! Sure ah? Block aana, avanga login panna mudiyadhu!</p>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <button class="btn" style="background:#eee" onclick="closeModal()">No, Cancel</button>
+        <button class="btn block" onclick="confirmBlock()">YES, BLOCK NOW 🚫</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+// 👇 Login Check - Login pannama vandha Login Page ku thallidu
+if(localStorage.getItem('isAdmin') !== 'true'){
+  alert("Admin Login pannitu vaa da!");
+  window.location.href = 'admin-login.html';
+}
+</script>
+<script>
+const API='http://localhost:8080/api/users';
+let allUsers=[];
+let selectedId=null;
+
+async function loadUsers(){
+  try{
+    const res=await fetch(API);
+    allUsers=await res.json();
+    renderUsers(allUsers);
+  }catch(e){
+    document.getElementById('userList').innerHTML='<tr><td colspan="7" style="text-align:center;color:red">❌ Backend run aagala da! Spring Boot ah start pannu!</td></tr>';
+  }
+}
+function renderUsers(users){
+  document.getElementById('total').innerText=users.length;
+  document.getElementById('blockedCount').innerText=users.filter(u=>u.blocked).length;
+  if(users.length===0){
+    document.getElementById('userList').innerHTML='<tr><td colspan="7" style="text-align:center">Innum yaarum register pannala da!</td></tr>';
+    return;
+  }
+  document.getElementById('userList').innerHTML = users.map((u,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td><b>${u.name}</b></td>
+      <td>${u.email}</td>
+      <td>${u.teachSkill || '-'}</td>
+      <td><b>${String(u.id).padStart(5,'0')}</b></td>
+      <td class="${u.blocked?'blocked':''}">${u.blocked ? '🚫 BLOCKED<br><small>'+(u.blockReason||'')+'</small>' : '✅ Active'}</td>
+      <td>
+        u.email === 'admin@skillswap.com'
+          ? `<span style="color:#0e2a22;font-weight:700">👑 YOU</span>`
+          : u.blocked 
+            ? `<button class="btn unblock" onclick="unblockUser(${u.id})">Unblock</button>`
+            : `<button class="btn block" onclick="openBlock(${u.id},'${u.name}')">Block</button>`}
+      </td>
+    </tr>`).join('');
+
+}
+function filterUsers(){
+  const q=document.getElementById('searchBox').value.toLowerCase();
+  const filtered=allUsers.filter(u=> (u.name+' '+u.email+' '+(u.teachSkill||'')+' '+u.id).toLowerCase().includes(q));
+  renderUsers(filtered);
+}
+function openBlock(id,name){ selectedId=id; document.getElementById('blockUserName').innerText=name; document.getElementById('blockModal').style.display='flex'; document.getElementById('step1').style.display='block'; document.getElementById('step2').style.display='none'; }
+function goStep2(){ if(!document.getElementById('blockReason').value.trim()){ alert("Reason podu da!"); return; } document.getElementById('step1').style.display='none'; document.getElementById('step2').style.display='block'; }
+async function confirmBlock(){
+  const reason=document.getElementById('blockReason').value;
+  await fetch(API+'/'+selectedId+'/block',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason})});
+  closeModal(); loadUsers(); alert("✅ Blocked!");
+}
+async function unblockUser(id){ if(confirm("Unblock pannava da?")){ await fetch(API+'/'+id+'/unblock',{method:'PUT'}); loadUsers(); } }
+function closeModal(){ document.getElementById('blockModal').style.display='none'; document.getElementById('blockReason').value=''; }
+loadUsers();
+</script>
+</body>
+</html>

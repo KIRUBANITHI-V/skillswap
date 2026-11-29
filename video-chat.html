@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Video Chat</title></head>
+<body style="margin:0; font-family: sans-serif; background:#0e2a22;">
+<div style="padding:10px;background:#0e2a22;color:white;display:flex;justify-content:space-between;align-items:center">
+  <b>📹 SkillSwap Video Chat - <span id="roomName"></span></b>
+  <button onclick="window.location.href='dashboard.html'" style="padding:8px 15px;border-radius:20px;border:none;cursor:pointer">← Back</button>
+</div>
+
+<div id="meet" style="height:90vh"></div>
+
+<!-- 👇 CALL ENDED SCREEN - PUDHU! -->
+<div id="call-ended" style="display:none; height:90vh; background:#0e2a22; color:white; text-align:center; padding-top:100px;">
+  <div style="font-size:60px;">📹</div>
+  <h2 style="margin:10px 0;">Call Ended</h2>
+  <p style="color:#ccc;">Thanks for learning on SkillSwap! ✨</p>
+  <p id="call-duration" style="color:#7dd3a8;"></p>
+  <br>
+  <button onclick="window.location.href='dashboard.html'" style="padding:12px 25px; border-radius:25px; border:none; background:#22c55e; color:white; font-weight:bold; cursor:pointer; margin:5px;">🔙 Back to Dashboard</button>
+  <button onclick="location.reload()" style="padding:12px 25px; border-radius:25px; border:none; background:white; color:#0e2a22; font-weight:bold; cursor:pointer; margin:5px;">📹 Call Again</button>
+  <br><br>
+  <p style="font-size:13px; color:#888;">Share this Room ID with your partner to rejoin: <b id="shareRoom" style="color:white;"></b></p>
+</div>
+
+<script src="https://meet.jit.si/external_api.js"></script>
+<script>
+const user = JSON.parse(localStorage.getItem('skillswapUser'));
+const urlParams = new URLSearchParams(window.location.search);
+let room = urlParams.get('room') || localStorage.getItem('videoRoom');
+
+if (!room || room === 'SkillSwap-Room' || room === 'Skill Swap Room') {
+  room = 'SkillSwap-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+  localStorage.setItem('videoRoom', room);
+}
+
+document.getElementById('roomName').innerText = room;
+document.getElementById('shareRoom').innerText = room;
+
+let startTime = Date.now();
+
+const api = new JitsiMeetExternalAPI("meet.jit.si", {
+  roomName: room,
+  parentNode: document.querySelector('#meet'),
+  userInfo: { displayName: user ? user.name : 'Guest' },
+  configOverwrite: { 
+    startWithAudioMuted: false, 
+    startWithVideoMuted: false,
+    prejoinPageEnabled: false,
+    disableModeratorIndicator: true
+  },
+});
+
+// 👇 CALL END AANA - IDHU NADAKKUM!
+api.addEventListener('readyToClose', () => {
+  let mins = Math.floor((Date.now() - startTime) / 60000);
+  let secs = Math.floor(((Date.now() - startTime) % 60000) / 1000);
+  document.getElementById('call-duration').innerText = `Duration: ${mins} min ${secs} sec`;
+  
+  document.getElementById('meet').style.display = 'none';
+  document.getElementById('call-ended').style.display = 'block';
+  api.dispose();
+});
+</script></body></html>

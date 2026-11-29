@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>SkillSwap Dashboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Inter,sans-serif;background:#fdfaf3;padding:20px;color:#0e2a22}
+.wrap{max-width:800px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.top h2{font-size:28px}
+.top small{color:#666}
+.card{background:white;padding:16px;border-radius:14px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 2px 12px rgba(0,0,0,0.06);border:1px solid #eee}
+.card b{font-size:16px}
+.card small{color:#666}
+.pill{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:700;display:inline-block;margin-top:6px}
+.pill.online{background:#d4edda;color:#155724}
+.pill.offline{background:#f8d7da;color:#721c24}
+.pill.avail{background:#fff3cd;color:#856404}
+.pill.last{background:#e9ecef;color:#495057}
+button{padding:10px 16px;background:#0e2a22;color:white;border:none;border-radius:20px;cursor:pointer;font-weight:700;font-size:12px}
+.req{background:#fff3cd;border:1px solid #ffc107;padding:14px;border-radius:14px;margin:12px 0}
+input#search{width:100%;padding:13px;border-radius:20px;border:1px solid #ddd;margin:10px 0;outline:none;font-size:14px}
+.status-bar{display:flex;gap:8px;flex-wrap:wrap;background:white;padding:12px;border-radius:14px;border:1px solid #eee;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,0.04)}
+.status-bar button{padding:9px 14px;font-size:12px}
+select{padding:9px 12px;border-radius:20px;border:1px solid #ddd;font-weight:600;outline:none;background:white}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h2 id="hi">Hi 👋</h2><small id="myId"></small></div>
+    <div style="text-align:right"><span id="myStatus" class="pill online">🟢 ONLINE</span></div>
+  </div>
+  <p style="color:#666">Who are you going to learn with?</p>
+
+  <!-- ONLINE / OFFLINE + AVAIL -->
+  <div class="status-bar">
+    <button onclick="setMyStatus('online')" style="background:#1faa59">🟢 I'm Online</button>
+    <button onclick="setMyStatus('offline')" style="background:#6c757d">⚫ Go Offline</button>
+    <select id="availSelect" onchange="saveAvail(this.value)">
+      <option value="">🕐 My Avail Time - Select</option>
+      <option value="Morning 6-9 AM">🌅 Morning 6-9 AM</option>
+      <option value="Afternoon 12-3 PM">☀️ Afternoon 12-3 PM</option>
+      <option value="Evening 5-8 PM">🌇 Evening 5-8 PM</option>
+      <option value="Night 8-11 PM">🌙 Night 8-11 PM</option>
+      <option value="Any Time">⏰ Any Time</option>
+    </select>
+    <select id="availFilter" onchange="filterList()">
+      <option value="">Filter: All Time</option>
+      <option value="Morning">Morning Only</option>
+      <option value="Afternoon">Afternoon Only</option>
+      <option value="Evening">Evening Only</option>
+      <option value="Night">Night Only</option>
+      <option value="Any Time">Any Time</option>
+    </select>
+    <button onclick="showOnlyOnline()" style="background:#ffd700;color:#0e2a22">🟢 Online Only</button>
+  </div>
+
+  <div id="notif"></div>
+  <input id="search" placeholder="🔍 What skill do you want to learn? Ex: Python" oninput="filterList()">
+  <div id="list">Loading...</div>
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem('skillswapUser'));
+if(!user){ window.location.href='register.html'; }
+document.getElementById('hi').innerText = 'Hi '+user.name+'!';
+document.getElementById('myId').innerText = 'Your ID: '+String(user.id).padStart(5,'0')+' | Teach: '+(user.teachSkill||'');
+
+let allUsers = [];
+let onlyOnline = false;
+
+function markMeOnline(){
+  const online = JSON.parse(localStorage.getItem('skillswapOnline')||'{}');
+  online[user.name] = { status: localStorage.getItem('myStatus')||'online', lastSeen: Date.now(), avail: localStorage.getItem('myAvail')||user.avail||'' };
+  localStorage.setItem('skillswapOnline', JSON.stringify(online));
+}
+function setMyStatus(s){
+  localStorage.setItem('myStatus', s);
+  document.getElementById('myStatus').innerText = s==='online' ? '🟢 ONLINE' : '⚫ OFFLINE';
+  document.getElementById('myStatus').className = 'pill '+(s==='online'?'online':'offline');
+  markMeOnline();
+  alert(s==='online' ? 'You’re online! 🟢' : 'You’re offline! They can see your available time');
+}
+function saveAvail(v){
+  if(!v) return;
+  localStorage.setItem('myAvail', v);
+  user.avail = v;
+  localStorage.setItem('skillswapUser', JSON.stringify(user));
+  fetch('http://localhost:8080/api/users/'+user.id+'/avail?avail='+encodeURIComponent(v), {method:'PUT'}).catch(()=>{});
+  markMeOnline();
+  alert('Avail Time Saved! 🕐 '+v);
+}
+function getUserStatus(name){
+  const online = JSON.parse(localStorage.getItem('skillswapOnline')||'{}');
+  const info = online[name];
+  if(!info) return {status:'offline', lastSeen:0, avail:''};
+  if(Date.now() - info.lastSeen > 2*60*1000 && info.status==='online') info.status='offline';
+  return info;
+}
+function timeAgo(ts){
+  if(!ts) return 'Long back';
+  const diff = Math.floor((Date.now()-ts)/60000);
+  if(diff<1) return 'Just now';
+  if(diff<60) return diff+' min ago';
+  return Math.floor(diff/60)+' hr ago';
+}
+function showOnlyOnline(){ onlyOnline = !onlyOnline; alert(onlyOnline?'Online Users Mattum Kaatren! 🟢':'Ellaraiyum Kaatren!'); filterList(); }
+
+function showNotif(){
+  const reqs = JSON.parse(localStorage.getItem('skillswapRequests') || '[]');
+  const mine = reqs.filter(r => r.to === user.name);
+  if(mine.length > 0){
+    document.getElementById('notif').innerHTML = mine.map(r => `
+      <div class="req"><div>🔔 <b>${r.from}</b> - <b>${r.skill}</b> - Time: <b>${r.time || 'Any Time'}</b> - Accept Pannava?</div>
+      <button onclick="goVideo('${r.from}')" style="margin-top:8px">✅ Accept - Video Call</button></div>`).join('');
+  }
+}
+
+async function load(){
+  const res = await fetch('http://localhost:8080/api/users');
+  allUsers = await res.json();
+  if(user.avail) document.getElementById('availSelect').value = user.avail;
+  if(localStorage.getItem('myAvail')) document.getElementById('availSelect').value = localStorage.getItem('myAvail');
+  showUsers(allUsers);
+  showNotif();
+  markMeOnline();
+  setInterval(markMeOnline, 30000);
+  setInterval(()=>showUsers(allUsers), 30000);
+}
+
+function showUsers(users){
+  let others = users.filter(u => u.id !== user.id && !u.blocked);
+  if(onlyOnline) others = others.filter(u => getUserStatus(u.name).status==='online');
+  document.getElementById('list').innerHTML = others.map(u => {
+    const st = getUserStatus(u.name);
+    const avail = u.avail || st.avail || 'Not Set';
+    const isOnline = st.status==='online';
+    return `
+    <div class="card">
+      <div><b>${u.name}</b> ${isOnline ? '<span class="pill online">🟢 ONLINE</span>' : '<span class="pill offline">⚫ OFFLINE</span>'}<br>
+      <small>Teach: ${u.teachSkill || 'Skill'} | Learn: ${u.learnSkill || ''}</small><br>
+      <span class="pill avail">🕐 Avail: ${avail}</span>
+      ${!isOnline ? `<span class="pill last">Last Seen: ${timeAgo(st.lastSeen)}</span>` : ''}</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button onclick="sendRequest('${u.name}','${u.teachSkill || 'Skill'}')" style="background:#ff9800">✉️ Request</button>
+        <button onclick="goVideo('${u.name}')">📹 Video Call</button>
+      </div>
+    </div>`}).join('') || '<p style="text-align:center;color:#666;margin-top:20px">Yaaraum Illa da! 😢</p>';
+}
+
+function filterList(){
+  const q = document.getElementById('search').value.toLowerCase();
+  const af = document.getElementById('availFilter').value.toLowerCase();
+  const filtered = allUsers.filter(u => 
+    ((u.teachSkill || '').toLowerCase().includes(q) || u.name.toLowerCase().includes(q) || (u.learnSkill || '').toLowerCase().includes(q)) &&
+    (!af || (u.avail||'').toLowerCase().includes(af) || (getUserStatus(u.name).avail||'').toLowerCase().includes(af))
+  );
+  showUsers(filtered);
+}
+
+function sendRequest(toName, skill){
+  const st = getUserStatus(toName);
+  const time = prompt("When can we call? E.g., Tomorrow at 6 PM\nTheir availability: "+(st.avail||'Not Set')+"\nAvanga Status: "+st.status);
+  if(!time) return;
+  const reqs = JSON.parse(localStorage.getItem('skillswapRequests') || '[]');
+  reqs.push({from: user.name, to: toName, skill: skill, time: time});
+  localStorage.setItem('skillswapRequests', JSON.stringify(reqs));
+ alert('Request sent to ' + toName + '! ✅ Time: ' + time);
+}
+
+function goVideo(name){
+  const clean = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const room = 'SkillSwap-' + [clean(user.name), clean(name)].sort().join('-');
+  localStorage.setItem('videoRoom', room);
+  window.location.href = 'video-chat.html?room=' + room;
+}
+load();
+</script></body></html>

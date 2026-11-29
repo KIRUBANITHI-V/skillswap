@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Admin Login</title>
+<style>body{font-family:Inter,sans-serif;background:#fdfaf3;display:flex;justify-content:center;align-items:center;height:100vh}
+.box{background:white;padding:30px;border-radius:16px;width:340px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,0.1)}
+input{width:100%;padding:12px;margin:10px 0;border-radius:10px;border:1px solid #ddd}
+button{width:100%;padding:12px;background:#0e2a22;color:white;border:none;border-radius:10px;cursor:pointer;font-weight:700}</style>
+</head><body>
+<div class="box"><h2>🛡️ Admin Login</h2>
+<input id="email">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="msg" style="color:red;margin-top:10px"></p>
+</div>
+<script>
+function login(){
+  const e = document.getElementById('email').value;
+  const p = document.getElementById('pass').value;
+ // TODO: Admin login backend la check pannanum
+if(e === 'admin@skillswap.com' && p === 'admin123'){
+    localStorage.setItem('isAdmin','true');
+    window.location.href = 'admin.html';
+  } else {
+    document.getElementById('msg').innerText = "Wrong ID / Password";
+  }
+}
+</script></body></html>

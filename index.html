@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SkillSwap - Rain Mode</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{height:100vh;overflow:hidden;font-family:'Inter',sans-serif;background:linear-gradient(180deg,#0a1a12 0%, #122e22 40%, #1a4a35 100%);color:white;position:relative}
+
+/* DARK CLOUDS */
+.clouds{position:fixed;top:0;left:0;width:100%;height:180px;z-index:2;pointer-events:none;overflow:hidden}
+.cloud{position:absolute;background:#1a2a22;border-radius:50px;opacity:.95;filter:blur(2px);animation:windMove linear infinite;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.cloud::before,.cloud::after{content:'';position:absolute;background:#1a2a22;border-radius:50%}
+.cloud::before{width:70px;height:70px;top:-30px;left:20px}
+.cloud::after{width:50px;height:50px;top:-20px;left:70px}
+.cloud1{width:180px;height:55px;top:20px;animation-duration:45s}
+.cloud2{width:220px;height:65px;top:55px;animation-duration:65s;animation-delay:-20s;opacity:.85}
+.cloud3{width:150px;height:45px;top:90px;animation-duration:38s;animation-delay:-10s;opacity:.9}
+.cloud4{width:260px;height:60px;top:10px;animation-duration:80s;animation-delay:-40s;opacity:.7}
+@keyframes windMove{from{left:-300px}to{left:110vw}}
+
+/* WIND */
+.wind{position:fixed;left:0;width:100%;z-index:2;pointer-events:none}
+.wind span{position:absolute;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);border-radius:10px;animation:windFlow linear infinite}
+.wind span:nth-child(1){top:180px;width:120px;animation-duration:2.5s}
+.wind span:nth-child(2){top:240px;width:180px;animation-duration:3.2s;animation-delay:.5s}
+.wind span:nth-child(3){top:320px;width:100px;animation-duration:2s;animation-delay:1s}
+.wind span:nth-child(4){top:400px;width:160px;animation-duration:3.8s;animation-delay:.2s}
+@keyframes windFlow{from{left:-200px;opacity:0}20%{opacity:1}to{left:110vw;opacity:0}}
+
+/* RAIN SLOW */
+.rain{position:fixed;inset:0;pointer-events:none;z-index:3}
+.drop{position:absolute;top:-120px;width:2px;height:90px;background:linear-gradient(to bottom,transparent,rgba(255,255,255,.95));animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(115vh) translateX(30px)}}
+
+/* ⚡ LIGHTNING - VERA LEVEL */
+.lightning-flash{position:fixed;inset:0;background:#fffbe6;opacity:0;pointer-events:none;z-index:4;transition:opacity .1s}
+.lightning-flash.active{opacity:.55}
+.lightning-flash.active2{opacity:.15}
+.cloud-glow{position:fixed;top:0;left:0;width:100%;height:180px;background:radial-gradient(ellipse at 50% 0%, rgba(255,255,200,.8), transparent 70%);opacity:0;pointer-events:none;z-index:3;transition:opacity .15s}
+.cloud-glow.active{opacity:1}
+.bolt{position:fixed;top:0;z-index:4;pointer-events:none;opacity:0;filter:drop-shadow(0 0 12px #fff700) drop-shadow(0 0 25px #ffe600);transition:opacity .08s}
+.bolt.show{opacity:1}
+.bolt svg{width:90px;height:320px}
+
+.center{position:relative;z-index:10;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:15px}
+.umbrella-wrap{position:relative;width:540px;max-width:94vw;margin-top:-85px;margin-bottom:2px;z-index:6;filter:drop-shadow(0 25px 25px rgba(0,0,0,.6));animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+.umbrella-top{width:100%;height:235px;background:#1faa59;border:4px solid #eafff2;border-bottom:none;border-radius:260px 260px 15px 15px;position:relative;overflow:hidden;box-shadow:inset -30px -10px 40px rgba(0,0,0,.35), inset 30px 20px 40px rgba(255,255,255,.4)}
+.umbrella-top::before{content:'';position:absolute;left:50%;top:0;width:3px;height:100%;background:rgba(255,255,255,.6)}
+.umbrella-top::after{content:'';position:absolute;left:25%;top:0;width:3px;height:100%;background:rgba(255,255,255,.35)}
+.umbrella-top i{position:absolute;right:25%;top:0;width:3px;height:100%;background:rgba(255,255,255,.35);display:block}
+.knob{width:18px;height:18px;background:#ffd700;border:3px solid white;border-radius:50%;margin:0 auto;position:relative;top:-8px;z-index:2}
+.umbrella-edge{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between}
+.umbrella-edge span{width:64px;height:18px;background:#0d7a3a;border:2px solid #eafff2;border-top:none;border-radius:0 0 30px 30px}
+.content{position:relative;z-index:5;width:100%;max-width:560px;margin-top:-10px}
+.content h1{font-family:'Playfair Display',serif;font-size:52px;line-height:1.05;text-shadow:0 5px 20px rgba(0,0,0,.8)}
+.content h1 i{color:#7dffb0}
+.content p{color:#eafff2;font-size:15px;line-height:1.6;margin:14px auto 18px;max-width:440px;text-shadow:0 2px 10px rgba(0,0,0,.8);font-weight:500}
+.pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:18px}
+.pills span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(5px);color:white;font-size:12px;padding:8px 13px;border-radius:20px;font-weight:600}
+.stick{width:6px;height:38px;background:#5a3a1a;margin:0 auto}
+.handle{width:32px;height:30px;border:6px solid #ffd700;border-top:none;border-radius:0 0 20px 20px;margin:0 auto 10px}
+.btn{width:100%;max-width:360px;padding:16px;border:none;border-radius:30px;background:#ffd700;color:#0e2a22;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.btn2{width:100%;max-width:360px;padding:13px;margin-top:10px;border:2px solid white;background:transparent;color:white;border-radius:30px;font-weight:700;cursor:pointer}
+.stats{display:flex;justify-content:center;gap:32px;margin-top:18px}
+.stats b{font-family:'Playfair Display',serif;font-size:22px;display:block;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.stats span{font-size:10px;color:#cfe8ff;letter-spacing:1px}
+.rain-text{margin-top:14px;font-size:12px;color:#cfe8ff}
+.audio-btn{position:fixed;bottom:18px;right:18px;z-index:20;background:rgba(0,0,0,.6);border:1px solid white;color:white;padding:10px 16px;border-radius:30px;cursor:pointer;font-weight:700;font-size:12px;backdrop-filter:blur(5px)}
+</style>
+</head>
+<body>
+
+<div class="clouds"><div class="cloud cloud1"></div><div class="cloud cloud2"></div><div class="cloud cloud3"></div><div class="cloud cloud4"></div></div>
+<div class="wind"><span></span><span></span><span></span><span></span></div>
+<div class="rain" id="rain"></div>
+
+<!-- ⚡ LIGHTNING LAYERS -->
+<div class="cloud-glow" id="cloudGlow"></div>
+<div class="lightning-flash" id="flash"></div>
+<div class="bolt" id="bolt">
+  <svg viewBox="0 0 90 320"><polygon points="55,0 20,160 42,160 15,320 68,130 44,130 75,0" fill="#fff700" stroke="white" stroke-width="3"/></svg>
+</div>
+
+<audio id="rainAudio" loop><source src="./photo/ReelAudio-46482.mp3" type="audio/mpeg"></audio>
+<button class="audio-btn" id="audioBtn" onclick="toggleAudio()">🔊 Rain Sound ON</button>
+
+<div class="center">
+  <div class="umbrella-wrap">
+    <div class="knob"></div>
+    <div class="umbrella-top"><i></i><div class="umbrella-edge"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+  </div>
+  <div class="content">
+    <div style="color:#7dffb0;font-size:11px;letter-spacing:3px;font-weight:800">SKILLSWAP • WELCOMES YOU☂️⚡</div>
+    <h1>Learn Anything,<br><i>Teach Everything.</i></h1>
+    <p>Stormy outside, safe inside: Keep learning under the Green Umbrella! <br>Don't pay for what you can exchange. Your skill is your currency.</p>
+    <div class="pills"><span>💻 Coding</span><span>🎸 Guitar</span><span>🎨 Design</span><span>🗣️ English</span><span>📸 Photography</span></div>
+    <div class="stick"></div><div class="handle"></div>
+    <button class="btn" onclick="location.href='register.html'">JOIN SKILLSWAP →</button><br>
+    <button class="btn2" onclick="location.href='register.html'">Already have account? Login</button>
+    <div class="stats"><div><b>100+</b><span>LEARNERS</span></div><div><b>50+</b><span>SKILLS</span></div><div><b>4.7 ★</b><span>RATING</span></div></div>
+    <div class="rain-text">🌧️⚡ Mazha + Minnal - Aana SkillSwap la - Learning Nikkadhu!</div>
+  </div>
+</div>
+
+<script>
+const rainBox=document.getElementById('rain');
+for(let i=0;i<130;i++){const d=document.createElement('div');d.className='drop';d.style.left=Math.random()*100+'vw';d.style.animationDuration=(1.5+Math.random()*1.3)+'s';d.style.animationDelay=(Math.random()*1.5)+'s';d.style.height=(70+Math.random()*50)+'px';rainBox.appendChild(d);}
+
+// ⚡ LIGHTNING LOGIC - RANDOM AH ADIKUM
+const flash=document.getElementById('flash');
+const glow=document.getElementById('cloudGlow');
+const bolt=document.getElementById('bolt');
+function strike(){
+  const left = 10 + Math.random()*80;
+  bolt.style.left = left + 'vw';
+  // 1st Flash - Perusa
+  flash.classList.add('active'); glow.classList.add('active'); bolt.classList.add('show');
+  setTimeout(()=>{ flash.classList.remove('active'); flash.classList.add('active2'); bolt.classList.remove('show'); },120);
+  setTimeout(()=>{ flash.classList.remove('active2'); glow.classList.remove('active'); },220);
+  // 2nd Flash - Double Strike maadhiri
+  setTimeout(()=>{ flash.classList.add('active'); bolt.classList.add('show'); },350);
+  setTimeout(()=>{ flash.classList.remove('active'); bolt.classList.remove('show'); glow.classList.remove('active'); },480);
+  // Next Strike - 4 to 9 sec la Random ah
+  setTimeout(strike, 4000 + Math.random()*5000);
+}
+setTimeout(strike, 2000); // First strike 2 sec la
+
+let isPlaying=false;
+function toggleAudio(){const a=document.getElementById('rainAudio');const btn=document.getElementById('audioBtn');if(!isPlaying){a.play().catch(()=>{alert('Audio file illaye da! ./audio/rain.mp3 la podu!')});btn.innerText='🔇 Rain Sound OFF';isPlaying=true;}else{a.pause();btn.innerText='🔊 Rain Sound ON';isPlaying=false;}}
+</script>
+</body>
+</html>
