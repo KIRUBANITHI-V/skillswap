@@ -84,7 +84,7 @@ function saveAvail(v){
   localStorage.setItem('myAvail', v);
   user.avail = v;
   localStorage.setItem('skillswapUser', JSON.stringify(user));
-  fetch('http://localhost:8080/api/users/'+user.id+'/avail?avail='+encodeURIComponent(v), {method:'PUT'}).catch(()=>{});
+ fetch('https://skillswap-1gvq.onrender.com/api/users/'+user.id+'/avail?avail='+encodeURIComponent(v), {method:'PUT'})
   markMeOnline();
   alert('Avail Time Saved! 🕐 '+v);
 }
@@ -115,7 +115,7 @@ function showNotif(){
 }
 
 async function load(){
-  const res = await fetch('http://localhost:8080/api/users');
+  const res = await fetch('https://skillswap-1gvq.onrender.com/api/users');
   allUsers = await res.json();
   if(user.avail) document.getElementById('availSelect').value = user.avail;
   if(localStorage.getItem('myAvail')) document.getElementById('availSelect').value = localStorage.getItem('myAvail');
