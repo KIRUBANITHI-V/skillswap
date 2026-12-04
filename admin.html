@@ -92,13 +92,17 @@ async function loadUsers(){
   }
 }
 function renderUsers(users){
-  document.getElementById('total').innerText=users.length;
-  document.getElementById('blockedCount').innerText=users.filter(u=>u.blocked).length;
-  if(users.length===0){
-    document.getElementById('userList').innerHTML='<tr><td colspan="7" style="text-align:center">Innum yaarum register pannala da!</td></tr>';
-    return;
+document.getElementById('userList').innerHTML = users.map((u,i)=>{
+  let actionBtn = '';
+  if(u.email === 'admin@skillswap.com'){
+    actionBtn = `<span style="color:#0e2a22;font-weight:700">👑 YOU</span>`;
+  } else if(u.blocked){
+    actionBtn = `<button class="btn unblock" onclick="unblockUser(${u.id})">Unblock</button>`;
+  } else {
+    actionBtn = `<button class="btn block" onclick="openBlock(${u.id},'${u.name}')">Block</button>`;
   }
-  document.getElementById('userList').innerHTML = users.map((u,i)=>`
+
+  return `
     <tr>
       <td>${i+1}</td>
       <td><b>${u.name}</b></td>
@@ -106,14 +110,9 @@ function renderUsers(users){
       <td>${u.teachSkill || '-'}</td>
       <td><b>${String(u.id).padStart(5,'0')}</b></td>
       <td class="${u.blocked?'blocked':''}">${u.blocked ? '🚫 BLOCKED<br><small>'+(u.blockReason||'')+'</small>' : '✅ Active'}</td>
-      <td>
-        u.email === 'admin@skillswap.com'
-          ? `<span style="color:#0e2a22;font-weight:700">👑 YOU</span>`
-          : u.blocked 
-            ? `<button class="btn unblock" onclick="unblockUser(${u.id})">Unblock</button>`
-            : `<button class="btn block" onclick="openBlock(${u.id},'${u.name}')">Block</button>`}
-      </td>
-    </tr>`).join('');
+      <td>${actionBtn}</td>
+    </tr>`;
+}).join('');
 
 }
 function filterUsers(){
