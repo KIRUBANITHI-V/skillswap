@@ -15,18 +15,14 @@ public class User {
     private String email;
     private String password;
     private String teachSkill;
-
-    // 👇 MISSING - Idhu Illana Learn Filter Work Aagadhu!
     private String learnSkill;
-
-    // 👇 Availability ku
     private String avail;
 
-    // 👇 Online / Offline ku - Backend la Venum na
     private boolean online = false;
+
+    @Column(columnDefinition = "DATETIME")
     private LocalDateTime lastSeen;
 
-    // 👇 Block ku
     private boolean blocked = false;
     private String blockReason;
 
